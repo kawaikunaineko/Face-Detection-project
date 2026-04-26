@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Person - Face Recognition</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Face Recognition System</h1>
+            <nav>
+                <a href="/">Recognize</a>
+                <a href="/add_person" class="active">Add Person</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="add-person-section">
+                <h2>Add New Person</h2>
+                <p class="instructions">Add clear photos of a person to the database. For best results, use 5-10 photos with different lighting and expressions.</p>
+                
+                <form method="POST" action="/add_person" enctype="multipart/form-data" class="add-form">
+                    <div class="form-group">
+                        <label for="name">Person's Name</label>
+                        <input type="text" name="name" id="name" placeholder="Enter name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="photos">Upload Photos (select multiple)</label>
+                        <input type="file" name="photos" id="photos" accept="image/*" multiple required>
+                        <p class="help-text">Supported formats: JPG, PNG, GIF, BMP, WEBP</p>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">Add to Database</button>
+                </form>
+            </section>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert success">
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% if people %}
+            <section class="database-section">
+                <h2>Current Database</h2>
+                <div class="people-grid">
+                    {% for person in people %}
+                    <div class="person-card">
+                        <div class="person-avatar">{{ person[0]|upper }}</div>
+                        <div class="person-info">
+                            <span class="person-name">{{ person }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <p class="total-count">Total: {{ people|length }} people in database</p>
+            </section>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>

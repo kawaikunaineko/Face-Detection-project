@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Recognition System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Face Recognition System</h1>
+            <nav>
+                <a href="/" class="active">Recognize</a>
+                <a href="/add_person">Add Person</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="upload-section">
+                <h2>Upload Photo to Recognize</h2>
+                <form method="POST" action="/recognize" enctype="multipart/form-data" class="upload-form">
+                    <input type="file" name="file" id="file" accept="image/*" required>
+                    <p style="margin-top: 10px; color: #666;">Select an image file (JPG, PNG, etc.)</p>
+                    <button type="submit" class="btn-primary" style="margin-top: 20px;">Recognize Face</button>
+                </form>
+            </section>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="alert">
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% if results %}
+            <section class="results-section">
+                <h2>Recognition Results</h2>
+                
+                {% if uploaded_image %}
+                <div class="uploaded-image">
+                    <img src="{{ url_for('static', filename='uploads/' + uploaded_image) }}" alt="Uploaded image">
+                </div>
+                {% endif %}
+
+                <div class="results-grid">
+                    {% for result in results %}
+                        {% if result.error %}
+                            <div class="result-card error">
+                                <div class="result-icon">⚠️</div>
+                                <div class="result-name">Error</div>
+                                <div class="result-confidence">{{ result.error }}</div>
+                            </div>
+                        {% elif result.status == 'no_face' %}
+                            <div class="result-card warning">
+                                <div class="result-icon">👤</div>
+                                <div class="result-name">No Face Detected</div>
+                                <div class="result-confidence">{{ result.message }}</div>
+                            </div>
+                        {% elif result.is_match %}
+                            <div class="result-card success">
+                                <div class="result-icon">✓</div>
+                                <div class="result-name">{{ result.name }}</div>
+                                <div class="result-confidence">{{ result.confidence }}% match</div>
+                            </div>
+                        {% else %}
+                            <div class="result-card unknown">
+                                <div class="result-icon">?</div>
+                                <div class="result-name">Unknown</div>
+                                <div class="result-confidence">{{ result.confidence }}% confidence</div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if people %}
+            <section class="database-section">
+                <h2>People in Database</h2>
+                <div class="people-list">
+                    {% for person in people %}
+                    <div class="person-badge">
+                        <span class="person-name">{{ person }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
